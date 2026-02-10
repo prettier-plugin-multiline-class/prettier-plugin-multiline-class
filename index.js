@@ -274,10 +274,28 @@ function shouldExpandClass(classValue, options) {
 function formatMultilineClass(text, options) {
     const { line, indent, hardline } = doc.builders;
 
-    let classes = text.trim().split(/\s+/).filter(Boolean);
+    // Handle already multiline classes: collapse to single line first
+    // Remove all newlines and extra spaces
+    const singleLineText = text.replace(/\s+/g, ' ').trim();
+    let classes = singleLineText.split(/\s+/).filter(Boolean);
 
     if (classes.length <= 1) {
         return text;
+    }
+
+    // Check if we should expand based on printWidth
+    // If multilineClassAlways is false and length is within printWidth, return single line
+    if (!options.multilineClassAlways) {
+        const classValue = classes.join(' ');
+        const totalLength = classValue.length + 8; // +8 for 'class=""'
+        const printWidth = options.printWidth || 80;
+
+        if (totalLength <= printWidth) {
+            // Return as single line
+            return options.multilineClassSort !== false
+                ? sortTailwindClasses(classes).join(' ')
+                : classValue;
+        }
     }
 
     // Sort classes if multilineClassSort option is enabled
@@ -326,6 +344,55 @@ const multilineClassPrinter = {
         return '';
     }
 };
+
+/**
+ * Create wrapped estree printer for ternary operator indentation fix
+ */
+function createWrappedEstreePrinter(basePrinter) {
+    if (!basePrinter) return undefined;
+
+    return {
+        ...basePrinter,
+        print(path, options, print) {
+            const node = path.getValue();
+
+            // Fix ternary operator indentation if option is enabled
+            if (options.ternaryConsistentIndent !== false && node.type === 'ConditionalExpression') {
+                const { group, indent, line, softline, ifBreak } = doc.builders;
+
+                const parts = [];
+
+                // Print test (condition)
+                parts.push(path.call(print, 'test'));
+
+                // Print consequent (true branch)
+                parts.push(
+                    line,
+                    '? ',
+                    indent([
+                        softline,
+                        path.call(print, 'consequent')
+                    ])
+                );
+
+                // Print alternate (false branch)
+                parts.push(
+                    line,
+                    ': ',
+                    indent([
+                        softline,
+                        path.call(print, 'alternate')
+                    ])
+                );
+
+                return group(parts);
+            }
+
+            // For all other nodes, use the original printer
+            return basePrinter.print(path, options, print);
+        }
+    };
+}
 
 /**
  * Create wrapped HTML printer with embed function
@@ -410,9 +477,8 @@ export default {
     printers: {
         // Wrap HTML printer
         html: createWrappedHTMLPrinter(prettierParserHTML.printers?.html),
-        // Wrap Babel/JSX printer
-        'babel-ast': createWrappedHTMLPrinter(prettierPluginEstree.printers?.['estree-json']),
-        estree: createWrappedHTMLPrinter(prettierPluginEstree.printers?.estree),
+        // Wrap estree printer for ternary operator fix
+        estree: createWrappedEstreePrinter(prettierPluginEstree.printers?.estree),
         // Custom printer for multiline class
         [MULTILINE_CLASS_LANGUAGE]: multilineClassPrinter
     },
@@ -434,6 +500,12 @@ export default {
             category: 'Global',
             default: false,
             description: 'Always expand classes to multiline regardless of printWidth'
+        },
+        ternaryConsistentIndent: {
+            type: 'boolean',
+            category: 'Global',
+            default: true,
+            description: 'Use consistent tabWidth indentation for ternary operator branches'
         }
     }
 };

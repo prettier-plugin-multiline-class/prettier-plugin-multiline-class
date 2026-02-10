@@ -1,7 +1,7 @@
 {
-    "name": "prettier-plugin-multiline-class",
-    "version": "2.0.0",
-    "description": "Prettier plugin to format long class/className attributes with one class per line, including built-in Tailwind CSS sorting",
+    "name": "prettier-plugin-tailwind-plus",
+    "version": "1.0.0",
+    "description": "Enhanced Prettier plugin with Tailwind CSS class sorting, multiline formatting, and consistent ternary operator indentation",
     "type": "module",
     "main": "index.js",
     "files": [
