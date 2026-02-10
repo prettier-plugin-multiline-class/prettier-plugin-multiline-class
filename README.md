@@ -4,12 +4,12 @@ A Prettier plugin that formats long `class` and `className` attributes by expand
 
 ## Features
 
-- Automatically formats class attributes that exceed `printWidth`
-- One class per line for better readability
-- Preserves short class lists (within `printWidth`)
-- Works with HTML and Vue files (JSX/TSX support planned)
-- Skips dynamic bindings (`:class`, `v-bind:class`, etc.)
-- Compatible with `prettier-plugin-tailwindcss` via `prettier-plugin-merge`
+- ✨ **Multiline formatting**: Automatically formats class attributes that exceed `printWidth`
+- 🎯 **Tailwind CSS sorting**: Built-in Tailwind class sorting (no need for prettier-plugin-tailwindcss!)
+- 🔧 **Customizable**: Control expansion and sorting behavior with options
+- 📝 **One class per line**: Better readability and easier code reviews
+- 🚀 **Works with HTML and Vue** files (JSX/TSX support planned)
+- ⚡ **Smart skipping**: Preserves short class lists and skips dynamic bindings (`:class`, `v-bind:class`, etc.)
 
 ## Installation
 
@@ -25,30 +25,42 @@ Add the plugin to your Prettier configuration:
 // .prettierrc.js
 module.exports = {
     plugins: ['prettier-plugin-multiline-class'],
-    printWidth: 80,
+
+    // Plugin options
+    multilineClass: true,           // Enable plugin (default: true)
+    multilineClassSort: true,       // Sort Tailwind classes (default: true)
+    multilineClassAlways: false,    // Always expand (default: false)
+
+    // Standard Prettier options
+    printWidth: 100,
     tabWidth: 4
 };
 ```
 
-### With prettier-plugin-tailwindcss
+## Options
 
-To use with `prettier-plugin-tailwindcss`, install `prettier-plugin-merge`:
+### `multilineClass` (boolean, default: `true`)
 
-```bash
-npm install --save-dev prettier-plugin-merge prettier-plugin-tailwindcss
-```
+Enable or disable the plugin.
+
+### `multilineClassSort` (boolean, default: `true`)
+
+Sort Tailwind CSS classes in recommended order. **No need for prettier-plugin-tailwindcss!**
 
 ```js
-// .prettierrc.js
-module.exports = {
-    plugins: [
-        'prettier-plugin-merge',
-        'prettier-plugin-tailwindcss',
-        'prettier-plugin-multiline-class'
-    ],
-    printWidth: 80,
-    tabWidth: 4
-};
+{
+  multilineClassSort: true   // Classes will be sorted
+}
+```
+
+### `multilineClassAlways` (boolean, default: `false`)
+
+Always expand classes to multiline, regardless of `printWidth`.
+
+```js
+{
+  multilineClassAlways: true   // Even short classes will be expanded
+}
 ```
 
 ## Example

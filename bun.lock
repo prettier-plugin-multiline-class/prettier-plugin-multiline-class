@@ -1,0 +1,18 @@
+{
+  "lockfileVersion": 1,
+  "configVersion": 0,
+  "workspaces": {
+    "": {
+      "name": "prettier-plugin-multiline-class",
+      "devDependencies": {
+        "prettier": "^3.8.1",
+      },
+      "peerDependencies": {
+        "prettier": "^3.0.0",
+      },
+    },
+  },
+  "packages": {
+    "prettier": ["prettier@3.8.1", "", { "bin": "bin/prettier.cjs" }, ""],
+  }
+}
