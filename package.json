@@ -1,0 +1,28 @@
+{
+    "name": "prettier-plugin-multiline-class",
+    "version": "1.0.0",
+    "description": "Prettier plugin to format long class/className attributes with one class per line",
+    "type": "module",
+    "main": "index.js",
+    "files": [
+        "index.js",
+        "README.md"
+    ],
+    "keywords": [
+        "prettier",
+        "plugin",
+        "tailwindcss",
+        "class",
+        "multiline",
+        "format"
+    ],
+    "peerDependencies": {
+        "prettier": "^3.0.0"
+    },
+    "devDependencies": {
+        "prettier": "^3.8.1"
+    },
+    "engines": {
+        "node": ">=14"
+    }
+}

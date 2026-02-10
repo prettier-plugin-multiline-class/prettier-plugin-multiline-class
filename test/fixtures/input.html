@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <!-- Should expand: exceeds printWidth -->
+    <div
+        class="absolute rounded-full border-2 border-blue-600 bg-white shadow cursor-grab active:cursor-grabbing hover:bg-gray-50 focus:outline-none"
+        style="position: absolute"
+    ></div>
+
+    <!-- Should NOT expand: within printWidth -->
+    <div class="flex items-center gap-2"></div>
+
+    <!-- Empty class should be skipped -->
+    <div class=""></div>
+
+    <!-- Single class should not expand -->
+    <div class="single-class-name-that-is-very-long-but-only-one-class"></div>
+</body>
+</html>
