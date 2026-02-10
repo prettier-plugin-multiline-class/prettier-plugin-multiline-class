@@ -346,6 +346,43 @@ const multilineClassPrinter = {
 };
 
 /**
+ * Print ObjectExpression with custom indentation for ternary operator
+ */
+function printObjectInTernary(path, options, print) {
+    const { indent, hardline, line, group, join } = doc.builders;
+    const node = path.getValue();
+
+    if (node.type !== 'ObjectExpression') {
+        // Not an object, use default printing
+        return path.call(print);
+    }
+
+    // Empty object
+    if (node.properties.length === 0) {
+        return '{}';
+    }
+
+    // Build object with proper indentation
+    const properties = [];
+
+    path.each((propertyPath) => {
+        properties.push(propertyPath.call(print));
+    }, 'properties');
+
+    // Format: { + indent(properties) + closing brace with proper indent
+    return group([
+        '{',
+        indent([
+            hardline,
+            join([',', hardline], properties),
+            options.trailingComma !== 'none' ? ',' : ''
+        ]),
+        hardline,
+        '}'
+    ]);
+}
+
+/**
  * Create wrapped estree printer for ternary operator indentation fix
  */
 function createWrappedEstreePrinter(basePrinter) {
@@ -358,32 +395,59 @@ function createWrappedEstreePrinter(basePrinter) {
 
             // Fix ternary operator indentation if option is enabled
             if (options.ternaryConsistentIndent !== false && node.type === 'ConditionalExpression') {
-                const { group, indent, line, softline, ifBreak } = doc.builders;
+                const { group, line, indent: indentDoc, softline, ifBreak } = doc.builders;
 
                 const parts = [];
 
                 // Print test (condition)
                 parts.push(path.call(print, 'test'));
 
+                // Get consequent and alternate nodes
+                const consequent = path.getValue().consequent;
+                const alternate = path.getValue().alternate;
+
+                // Determine if consequent/alternate are "simple" (literals, identifiers, etc.)
+                const isSimpleNode = (n) => {
+                    return n.type === 'Literal' ||
+                           n.type === 'StringLiteral' ||
+                           n.type === 'NumericLiteral' ||
+                           n.type === 'BooleanLiteral' ||
+                           n.type === 'Identifier' ||
+                           n.type === 'NullLiteral' ||
+                           n.type === 'TemplateLiteral' ||
+                           (n.type === 'UnaryExpression' && isSimpleNode(n.argument));
+                };
+
+                const consequentIsSimple = isSimpleNode(consequent);
+                const alternateIsSimple = isSimpleNode(alternate);
+
                 // Print consequent (true branch)
-                parts.push(
-                    line,
-                    '? ',
-                    indent([
-                        softline,
-                        path.call(print, 'consequent')
-                    ])
-                );
+                parts.push(line, '? ');
+
+                if (consequent.type === 'ObjectExpression') {
+                    // Custom print for object in ternary
+                    parts.push(path.call((p) => printObjectInTernary(p, options, print), 'consequent'));
+                } else if (consequentIsSimple) {
+                    // Simple values: keep on same line
+                    parts.push(path.call(print, 'consequent'));
+                } else {
+                    // Complex expressions: use default indentation
+                    parts.push(indentDoc([softline, path.call(print, 'consequent')]));
+                }
 
                 // Print alternate (false branch)
-                parts.push(
-                    line,
-                    ': ',
-                    indent([
-                        softline,
-                        path.call(print, 'alternate')
-                    ])
-                );
+                parts.push(line, ': ');
+
+                if (alternate.type === 'ObjectExpression') {
+                    // Custom print for object in ternary
+                    parts.push(path.call((p) => printObjectInTernary(p, options, print), 'alternate'));
+                } else if (alternateIsSimple) {
+                    // Simple values: keep on same line
+                    parts.push(path.call(print, 'alternate'));
+                } else {
+                    // Complex expressions: use default indentation
+                    parts.push(indentDoc([softline, path.call(print, 'alternate')]));
+                }
 
                 return group(parts);
             }
@@ -435,6 +499,11 @@ function createWrappedHTMLPrinter(basePrinter) {
                             parser: MULTILINE_CLASS_LANGUAGE,
                             __inMultilineClass: true
                         });
+
+                        // If formattedDoc is a string (single line), don't add hardline
+                        if (typeof formattedDoc === 'string') {
+                            return [node.name, '="', formattedDoc, '"'];
+                        }
 
                         // Return doc with attribute name and quotes
                         // embed replaces the entire attribute node

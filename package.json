@@ -1,6 +1,6 @@
 {
     "name": "prettier-plugin-tailwind-plus",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Enhanced Prettier plugin with Tailwind CSS class sorting, multiline formatting, and consistent ternary operator indentation",
     "type": "module",
     "main": "index.js",
